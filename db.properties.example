@@ -1,0 +1,8 @@
+# Modèle de configuration de la base de données.
+# 1) Copier ce fichier sous le nom "db.properties" (à la racine du projet)
+# 2) Remplacer les valeurs ci-dessous par vos propres identifiants MySQL
+# Le fichier db.properties est ignoré par Git : votre mot de passe ne sera jamais publié.
+
+db.url=jdbc:mysql://localhost:3306/banque_db?useSSL=false&allowPublicKeyRetrieval=true
+db.utilisateur=banque_user
+db.mot_de_passe=VOTRE_MOT_DE_PASSE

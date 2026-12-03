@@ -1,0 +1,58 @@
+@startuml sequence_virement
+title Diagramme de séquence — Effectuer un virement (client)
+autonumber
+skinparam sequenceMessageAlign center
+
+actor Client
+participant ":PanneauVirement" as Vue <<vue>>
+participant ":OperationService" as Service <<service>>
+participant ":CompteDao" as CompteDao <<dao>>
+participant ":TitulaireCompteDao" as TitDao <<dao>>
+participant ":OperationDao" as OpDao <<dao>>
+participant ":Connection" as Cx <<JDBC>>
+database "MySQL" as BD
+
+Client -> Vue : saisit compte source,\nn° destinataire, montant
+Vue -> Vue : contrôle de saisie\n(montant > 0, champs remplis)
+Vue -> Client : demande de confirmation
+Client -> Vue : confirme
+Vue -> Service : effectuerVirement(client, idSource,\nnumeroDest, montant, libellé)
+
+== Étape 1 : vérification des règles (aucune modification) ==
+Service -> CompteDao : trouverParId(idSource)
+CompteDao -> BD : SELECT … WHERE id = ?
+Service -> CompteDao : trouverParNumero(numeroDest)
+CompteDao -> BD : SELECT … WHERE numero = ?
+Service -> TitDao : estTitulaire(idClient, idSource)
+TitDao -> BD : SELECT COUNT(*) …
+Service -> Service : verifierCompteActif(source, destination)\n<i>règle 4</i>
+Service -> Service : verifierSoldeSuffisant(source, montant)\n<i>règle 1</i>
+Service -> OpDao : totalDebitsDuJour(idSource, aujourd'hui)
+OpDao -> BD : SELECT SUM(montant) …
+Service -> Service : verifierPlafondJournalier\n<i>règle 2</i>
+
+alt une règle est violée
+  Service --> Vue : RegleMetierException("message en français")
+  Vue --> Client : boîte « Opération refusée »
+else toutes les règles sont respectées
+  == Étape 2 : transaction atomique (règle 3) ==
+  Service -> Cx : setAutoCommit(false)
+  Service -> CompteDao : modifierSolde(idSource, -montant)
+  CompteDao -> BD : UPDATE compte SET solde = solde + ? …
+  Service -> CompteDao : modifierSolde(idDest, +montant)
+  CompteDao -> BD : UPDATE compte SET solde = solde + ? …
+  Service -> OpDao : ajouter(operation VIREMENT)
+  OpDao -> BD : INSERT INTO operation …
+  alt les 3 requêtes réussissent
+    Service -> Cx : commit()
+    Service --> Vue : Operation
+    Vue --> Client : « Virement effectué »
+  else une requête échoue (SQLException)
+    Service -> Cx : rollback()
+    note right of Cx : les deux UPDATE\nsont annulés
+    Service --> Vue : ErreurTechniqueException
+    Vue --> Client : « Virement annulé, aucun compte modifié »
+  end
+  Service -> Cx : setAutoCommit(true)
+end
+@enduml

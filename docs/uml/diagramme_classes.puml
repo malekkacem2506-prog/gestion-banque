@@ -1,0 +1,165 @@
+@startuml diagramme_classes
+' Moteur de mise en page intégré : pas besoin d'installer Graphviz
+!pragma layout smetana
+title Gestion d'une Banque — Diagramme de classes (simplifié)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+package "com.banque.modele" {
+  enum TypeCompte {
+    COURANT
+    EPARGNE
+  }
+  enum StatutCompte {
+    ACTIF
+    BLOQUE
+    FERME
+  }
+  enum TypeOperation {
+    DEPOT
+    RETRAIT
+    VIREMENT
+    INTERET
+  }
+  enum Role {
+    ADMIN
+    CLIENT
+  }
+
+  class Agence {
+    - id : int
+    - code : String
+    - nom : String
+    - ville : String
+  }
+  class Client {
+    - id : int
+    - cin : String
+    - nom : String
+    - prenom : String
+    - email : String
+    - telephone : String
+    - adresse : String
+    - dateNaissance : LocalDate
+    - dateCreation : LocalDateTime
+    + getNomComplet() : String
+  }
+  class Compte {
+    - id : int
+    - numero : String
+    - type : TypeCompte
+    - solde : BigDecimal
+    - decouvertAutorise : BigDecimal
+    - tauxInteret : BigDecimal
+    - statut : StatutCompte
+    - dateOuverture : LocalDate
+    - idAgence : int
+  }
+  class TitulaireCompte {
+    - idClient : int
+    - idCompte : int
+  }
+  class Operation {
+    - id : int
+    - type : TypeOperation
+    - montant : BigDecimal
+    - dateOperation : LocalDateTime
+    - idCompteSource : int
+    - idCompteDestination : Integer
+    - libelle : String
+  }
+  class Utilisateur {
+    - id : int
+    - login : String
+    - motDePasseHash : String
+    - role : Role
+    - idClient : Integer
+    + estAdmin() : boolean
+  }
+}
+
+Agence "1" -- "0..*" Compte : gère >
+Client "1" -- "0..*" TitulaireCompte
+Compte "1" -- "1..*" TitulaireCompte
+Compte "1" -- "0..*" Operation : source >
+Compte "0..1" -- "0..*" Operation : destination >
+Utilisateur "0..1" -- "0..1" Client : accède >
+Compte ..> TypeCompte
+Compte ..> StatutCompte
+Operation ..> TypeOperation
+Utilisateur ..> Role
+
+package "com.banque.dao" {
+  interface "Dao<T>" as Dao {
+    + ajouter(T) : int
+    + modifier(T) : boolean
+    + supprimer(int) : boolean
+    + trouverParId(int) : T
+    + trouverTous() : List<T>
+  }
+  interface CompteDao {
+    + trouverParClient(int) : List<Compte>
+    + filtrer(type, statut, idAgence) : List<Compte>
+    + modifierSolde(int, BigDecimal) : boolean
+  }
+  interface OperationDao {
+    + filtrer(CritereOperation) : List<Operation>
+    + totalDebitsDuJour(int, LocalDate) : BigDecimal
+  }
+  abstract class DaoJdbcBase {
+    # connexion() : Connection
+  }
+  class CompteDaoJdbc
+  class OperationDaoJdbc
+  Dao <|-- CompteDao
+  Dao <|-- OperationDao
+  CompteDao <|.. CompteDaoJdbc
+  OperationDao <|.. OperationDaoJdbc
+  DaoJdbcBase <|-- CompteDaoJdbc
+  DaoJdbcBase <|-- OperationDaoJdbc
+  note "Même structure pour Agence, Client,\nTitulaireCompte et Utilisateur" as N1
+}
+
+package "com.banque.service" {
+  class OperationService {
+    + {static} PLAFOND_JOURNALIER : BigDecimal
+    + effectuerDepot(...) : Operation
+    + effectuerRetrait(...) : Operation
+    + effectuerVirement(...) : Operation
+    + verserInteretsDuMois() : List<Operation>
+    ~ verifierCompteActif(Compte)
+    ~ verifierSoldeSuffisant(Compte, BigDecimal)
+    ~ verifierPlafondJournalier(Compte, BigDecimal)
+  }
+  class CompteService
+  class ClientService
+  class AuthentificationService {
+    + connecter(login, motDePasse) : Utilisateur
+  }
+  class RegleMetierException
+  class ErreurTechniqueException
+  Exception <|-- RegleMetierException
+  RuntimeException <|-- ErreurTechniqueException
+}
+
+package "com.banque.util" {
+  class ConnexionBD <<singleton>> {
+    - {static} instance : ConnexionBD
+    - ConnexionBD()
+    + {static} getInstance() : ConnexionBD
+    + getConnexion() : Connection
+  }
+  class MotDePasseUtil {
+    + {static} hacher(String) : String
+    + {static} verifier(String, String) : boolean
+  }
+  class ValidationUtil
+}
+
+OperationService --> CompteDao
+OperationService --> OperationDao
+OperationService ..> RegleMetierException : <<throws>>
+AuthentificationService ..> MotDePasseUtil
+DaoJdbcBase ..> ConnexionBD
+@enduml

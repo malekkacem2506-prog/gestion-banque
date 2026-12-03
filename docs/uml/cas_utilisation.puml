@@ -1,0 +1,67 @@
+@startuml cas_utilisation
+' Moteur de mise en page intégré : pas besoin d'installer Graphviz
+!pragma layout smetana
+title Gestion d'une Banque — Diagramme de cas d'utilisation
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "Client" as Client
+actor "Administrateur\n(agent bancaire)" as Admin
+
+rectangle "Application Gestion d'une Banque" {
+  usecase "S'authentifier" as UC_Auth
+  usecase "Changer son mot de passe" as UC_Mdp
+
+  ' --- Espace client ---
+  usecase "Consulter ses comptes\net soldes" as UC_MesComptes
+  usecase "Consulter son historique\n(filtres date, type, montant)" as UC_Historique
+  usecase "Effectuer un virement\ndepuis ses comptes" as UC_VirClient
+  usecase "Modifier ses coordonnées" as UC_Coord
+
+  ' --- Espace administrateur ---
+  usecase "Gérer les clients\n(CRUD, recherche)" as UC_Clients
+  usecase "Gérer les comptes\n(ouvrir, modifier, titulaires)" as UC_Comptes
+  usecase "Bloquer / débloquer\nun compte" as UC_Bloquer
+  usecase "Fermer un compte" as UC_Fermer
+  usecase "Effectuer dépôt / retrait /\nvirement au guichet" as UC_Guichet
+  usecase "Verser les intérêts\ndes comptes épargne" as UC_Interets
+  usecase "Consulter toutes\nles opérations" as UC_Operations
+  usecase "Gérer les agences" as UC_Agences
+  usecase "Gérer les utilisateurs" as UC_Utilisateurs
+  usecase "Consulter les statistiques" as UC_Stats
+
+  ' --- Règles vérifiées à chaque débit ---
+  usecase "Vérifier solde,\ndécouvert, plafond\net statut du compte" as UC_Regles
+}
+
+Client --> UC_Auth
+Client --> UC_Mdp
+Client --> UC_MesComptes
+Client --> UC_Historique
+Client --> UC_VirClient
+Client --> UC_Coord
+
+Admin --> UC_Auth
+Admin --> UC_Mdp
+Admin --> UC_Clients
+Admin --> UC_Comptes
+Admin --> UC_Bloquer
+Admin --> UC_Fermer
+Admin --> UC_Guichet
+Admin --> UC_Interets
+Admin --> UC_Operations
+Admin --> UC_Agences
+Admin --> UC_Utilisateurs
+Admin --> UC_Stats
+
+UC_VirClient ..> UC_Regles : <<include>>
+UC_Guichet ..> UC_Regles : <<include>>
+UC_MesComptes ..> UC_Auth : <<include>>
+UC_Clients ..> UC_Auth : <<include>>
+
+note bottom of UC_Fermer
+  Autorisé seulement
+  si le solde vaut 0
+end note
+@enduml

@@ -1,0 +1,19 @@
+# Fichier de configuration contenant le vrai mot de passe MySQL : ne jamais le versionner
+db.properties
+
+# Fichiers générés par Maven
+target/
+
+# Fichiers des IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+nbproject/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+*.log

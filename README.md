@@ -1,0 +1,161 @@
+# Gestion d'une Banque
+
+Mini-projet de Génie Logiciel — ISITCOM Sousse, Licence 2 (2026-2027)
+**Équipe :** Ahmed El Barez · Malek Kacem · Ayoub Babay Rouis
+
+Application de bureau de gestion bancaire : clients, agences, comptes courants et épargne
+(dont comptes joints), dépôts, retraits, virements, intérêts. Elle a deux espaces,
+**administrateur** et **client**, et applique les règles de gestion automatiquement.
+
+**Technologies :** Java 17 · Swing · JDBC (mysql-connector-j) · MySQL 8 · Maven · JUnit 5 · BCrypt
+
+---
+
+## 1. Prérequis
+
+| Outil | Version | Vérification |
+|---|---|---|
+| JDK | 17 ou plus | `java -version` |
+| Maven | 3.8 ou plus | `mvn -version` |
+| MySQL Server | 8.x | `mysql --version` |
+
+### Installation sous Ubuntu / Debian
+```bash
+sudo apt update
+sudo apt install -y openjdk-17-jdk maven mysql-server
+sudo systemctl enable --now mysql
+```
+
+### Installation sous Windows
+1. JDK 17 : <https://adoptium.net> (cocher « Set JAVA_HOME »).
+2. Maven : <https://maven.apache.org/download.cgi>, décompresser, puis ajouter `bin` au `PATH`.
+3. MySQL : <https://dev.mysql.com/downloads/installer/> (« MySQL Server » + « MySQL Shell/Client »).
+
+---
+
+## 2. Création de la base de données
+
+### 2.1 Créer un utilisateur MySQL dédié (une seule fois)
+```bash
+sudo mysql            # Windows : mysql -u root -p
+```
+```sql
+CREATE USER 'banque_user'@'localhost' IDENTIFIED BY 'choisir_un_mot_de_passe';
+GRANT ALL PRIVILEGES ON banque_db.* TO 'banque_user'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;
+```
+
+### 2.2 Exécuter les scripts (depuis la racine du projet)
+```bash
+mysql -u banque_user -p < sql/creation_base.sql     # crée (ou recrée) la base banque_db et ses 6 tables
+mysql -u banque_user -p < sql/donnees_test.sql      # insère les données de démonstration
+```
+⚠️ `creation_base.sql` supprime puis recrée la base : relancez les deux scripts pour revenir aux
+données de démonstration d'origine.
+
+---
+
+## 3. Configuration : `db.properties`
+
+Copier le modèle puis renseigner votre mot de passe MySQL :
+```bash
+cp db.properties.example db.properties          # Windows : copy db.properties.example db.properties
+```
+```properties
+db.url=jdbc:mysql://localhost:3306/banque_db?useSSL=false&allowPublicKeyRetrieval=true
+db.utilisateur=banque_user
+db.mot_de_passe=VOTRE_MOT_DE_PASSE
+```
+`db.properties` est listé dans `.gitignore` : **le mot de passe n'est jamais publié sur Git**.
+Le fichier est lu dans le dossier courant : lancez l'application depuis la racine du projet.
+
+---
+
+## 4. Lancer l'application
+
+```bash
+mvn compile exec:java              # lancement direct
+```
+ou, pour produire un JAR autonome :
+```bash
+mvn package                        # compile, teste et crée target/gestion-banque.jar
+java -jar target/gestion-banque.jar
+```
+
+### Comptes de démonstration
+| Login | Mot de passe | Rôle |
+|---|---|---|
+| `admin` | `Admin@123` | Administrateur |
+| `amine` | `Client@123` | Client : 4 comptes, prévus pour la démonstration des règles |
+| `sarra`, `youssef`, `ines`, `karim`, `leila`, `mehdi`, `rim`, `nour` | `Client@123` | Clients |
+
+### Scénarios de démonstration (connecté en tant que `amine`)
+| Action | Résultat attendu |
+|---|---|
+| Virement de 300 TND de **SOU-000001** vers SOU-000013 | ✅ accepté |
+| Virement de 100 TND de **SOU-000002** (solde −320, découvert 400) | ❌ découvert dépassé (règle 1) |
+| Virement de 300 TND de **SOU-000003** (1 800 TND déjà virés aujourd'hui) | ❌ plafond journalier (règle 2) |
+| Virement depuis **SOU-000004** | ❌ compte bloqué (règle 4) |
+| Connexion avec `' OR 1=1 --` | ❌ « Identifiants incorrects » |
+
+---
+
+## 5. Tests automatisés
+
+```bash
+mvn test
+```
+66 tests JUnit 5 : une classe par règle de gestion (`RegleDecouvertTest`, `PlafondJournalierTest`,
+`VirementAtomiqueTest`, `StatutCompteTest`, `InteretsEpargneTest`), la sécurité
+(`SecuriteAuthentificationTest`), le CRUD des DAO et les validations. Les tests créent leurs propres
+données puis les suppriment. Sans MySQL, les tests qui en ont besoin sont **ignorés**.
+
+---
+
+## 6. Fonctionnalités
+
+**Administrateur :** CRUD clients (recherche par nom, CIN, email), agences et utilisateurs ;
+ouverture de comptes (simples ou joints) ; gestion des titulaires ; dépôt, retrait et virement au
+guichet ; blocage, déblocage et fermeture de comptes ; versement des intérêts ; consultation et
+filtrage de toutes les opérations ; statistiques.
+
+**Client :** consultation de **ses** comptes et soldes ; historique filtrable (période, type,
+montant, compte) ; virements depuis ses comptes ; modification de ses coordonnées ; changement de mot
+de passe.
+
+**Règles de gestion** (dans `com.banque.service.OperationService` et `CompteService`) :
+1. Solde et découvert autorisé ;
+2. Plafond journalier de 2 000 TND (retraits + virements émis) ;
+3. Virement atomique (transaction JDBC `commit` / `rollback`) ;
+4. Aucune opération sur un compte bloqué ou fermé ; fermeture seulement à solde nul ;
+5. Intérêts mensuels des comptes épargne (solde × taux / 12), au plus une fois par mois.
+
+---
+
+## 7. Documentation
+
+| Document | Contenu |
+|---|---|
+| [docs/fiche_cadrage.md](docs/fiche_cadrage.md) | Fiche de cadrage validée |
+| [docs/modele_relationnel.md](docs/modele_relationnel.md) | MLD, dictionnaire des données, choix ON DELETE |
+| [docs/architecture.md](docs/architecture.md) | Couches, patrons, choix techniques (dont Swing vs JavaFX) |
+| [docs/securite.md](docs/securite.md) | Injection SQL et hachage des mots de passe |
+| [docs/uml/](docs/uml/) | Diagrammes PlantUML : cas d'utilisation, classes, séquence « virement » |
+| [docs/soutenance.md](docs/soutenance.md) | Plan de présentation, script vidéo, questions probables |
+| [docs/quiz_revision.md](docs/quiz_revision.md) | Quiz de révision par phase, avec réponses |
+
+Les diagrammes `.puml` s'affichent avec l'extension « PlantUML » de VS Code / IntelliJ, ou sur
+<https://www.plantuml.com/plantuml> (copier-coller le contenu du fichier).
+
+---
+
+## 8. Dépannage
+
+| Problème | Solution |
+|---|---|
+| `Fichier db.properties introuvable` | Lancer depuis la racine du projet ; copier `db.properties.example`. |
+| `Access denied for user 'banque_user'` | Mot de passe incorrect dans `db.properties`, ou utilisateur non créé (§ 2.1). |
+| `Communications link failure` | MySQL n'est pas démarré : `sudo systemctl start mysql`. |
+| `Unknown database 'banque_db'` | Exécuter `sql/creation_base.sql`. |
+| `Public Key Retrieval is not allowed` | Vérifier `allowPublicKeyRetrieval=true` dans l'URL. |
