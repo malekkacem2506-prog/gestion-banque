@@ -11,7 +11,7 @@ Elle existe en **deux versions** qui partagent exactement les mêmes couches ser
 - **application de bureau** (Swing), la version demandée par l'énoncé ;
 - **application web**, à ouvrir dans un navigateur et déployable avec Docker.
 
-**Technologies :** Java 17 · Swing · JDBC (mysql-connector-j) · MySQL 8 · Maven · JUnit 5 · BCrypt ·
+**Technologies :** Java 17 · Swing (thème FlatLaf) · JDBC (mysql-connector-j) · MySQL 8 · Maven · JUnit 5 · BCrypt ·
 serveur HTTP intégré au JDK (`com.sun.net.httpserver`, sans framework) · Docker
 
 ---

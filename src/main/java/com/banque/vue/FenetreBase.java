@@ -4,6 +4,7 @@ import com.banque.modele.Utilisateur;
 import com.banque.service.UtilisateurService;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
@@ -12,6 +13,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTabbedPane;
+import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -36,6 +38,13 @@ abstract class FenetreBase extends JFrame {
         add(bandeau(titreEspace), BorderLayout.NORTH);
         add(onglets, BorderLayout.CENTER);
 
+        // Navigation latérale, comme la barre de menu de la version web
+        onglets.setTabPlacement(JTabbedPane.LEFT);
+        onglets.putClientProperty("JTabbedPane.tabAlignment", SwingConstants.LEADING);
+        onglets.putClientProperty("JTabbedPane.minimumTabWidth", 190);
+        onglets.putClientProperty("JTabbedPane.tabInsets", new java.awt.Insets(0, 18, 0, 18));
+        onglets.putClientProperty("JTabbedPane.tabAreaInsets", new java.awt.Insets(14, 0, 0, 0));
+
         // Chaque fois qu'on change d'onglet, ses données sont rechargées depuis la base
         onglets.addChangeListener(e -> {
             Component panneau = onglets.getSelectedComponent();
@@ -43,7 +52,7 @@ abstract class FenetreBase extends JFrame {
                 r.rafraichir();
             }
         });
-        setSize(1180, 700);
+        setSize(1280, 760);
         setMinimumSize(new Dimension(950, 560));
         setLocationRelativeTo(null);
     }
@@ -53,25 +62,32 @@ abstract class FenetreBase extends JFrame {
     }
 
     private JPanel bandeau(String titreEspace) {
-        JLabel titre = new JLabel("Banque — " + titreEspace);
-        titre.setFont(titre.getFont().deriveFont(Font.BOLD, 18f));
+        JLabel logo = new JLabel("<html><span style='font-size:18px;color:#a5b4fc'>\u25C6</span></html>");
+        JLabel titre = new JLabel("<html><b style='font-size:13px'>Banque</b><br>"
+                + "<span style='color:#94a3b8'>" + titreEspace + "</span></html>");
         titre.setForeground(Color.WHITE);
+        JPanel gauche = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        gauche.setOpaque(false);
+        gauche.add(logo);
+        gauche.add(titre);
 
-        JLabel connecte = new JLabel("Connecté : " + utilisateur.getLogin() + "  ");
+        JLabel connecte = new JLabel("<html><b>" + utilisateur.getLogin() + "</b> <span style='color:#94a3b8'>· "
+                + utilisateur.getRole() + "</span></html>");
         connecte.setForeground(Color.WHITE);
-        JButton motDePasse = OutilsVue.bouton("Changer mon mot de passe", e -> changerMotDePasse());
-        JButton deconnexion = OutilsVue.bouton("Déconnexion", e -> deconnecter());
+        JButton motDePasse = OutilsVue.bouton("Mot de passe", e -> changerMotDePasse());
+        JButton deconnexion = OutilsVue.boutonPrincipal("Déconnexion", e -> deconnecter());
 
-        JPanel droite = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JPanel droite = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         droite.setOpaque(false);
         droite.add(connecte);
+        droite.add(Box.createHorizontalStrut(8));
         droite.add(motDePasse);
         droite.add(deconnexion);
 
         JPanel bandeau = new JPanel(new BorderLayout());
-        bandeau.setBackground(OutilsVue.COULEUR_PRINCIPALE);
-        bandeau.setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 8));
-        bandeau.add(titre, BorderLayout.WEST);
+        bandeau.setBackground(OutilsVue.COULEUR_SOMBRE);
+        bandeau.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
+        bandeau.add(gauche, BorderLayout.WEST);
         bandeau.add(droite, BorderLayout.EAST);
         return bandeau;
     }

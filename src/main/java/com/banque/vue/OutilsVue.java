@@ -34,8 +34,10 @@ import java.time.LocalDateTime;
  */
 public final class OutilsVue {
 
-    public static final Color COULEUR_PRINCIPALE = new Color(31, 58, 95);
-    public static final Color COULEUR_NEGATIF = new Color(180, 30, 30);
+    /** Mêmes couleurs que la version web. */
+    public static final Color COULEUR_PRINCIPALE = new Color(0x4F46E5);
+    public static final Color COULEUR_SOMBRE = new Color(0x0F172A);
+    public static final Color COULEUR_NEGATIF = new Color(0xDC2626);
     /** Texte proposé dans les listes déroulantes de filtres pour « pas de filtre ». */
     public static final String TOUS = "Tous";
 
@@ -112,9 +114,12 @@ public final class OutilsVue {
         JTable table = new JTable(modele);
         table.setAutoCreateRowSorter(true);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        table.setRowHeight(24);
+        table.setRowHeight(32);
+        table.setShowVerticalLines(false);
+        table.setFillsViewportHeight(true);
         table.getTableHeader().setReorderingAllowed(false);
         table.setDefaultRenderer(BigDecimal.class, new RenduMontant());
+        table.setDefaultRenderer(com.banque.modele.StatutCompte.class, new RenduStatut());
         table.setDefaultRenderer(LocalDate.class, new RenduTexte(v -> FormatUtil.date((LocalDate) v)));
         table.setDefaultRenderer(LocalDateTime.class, new RenduTexte(v -> FormatUtil.dateHeure((LocalDateTime) v)));
         return table;
@@ -143,6 +148,24 @@ public final class OutilsVue {
             setText(FormatUtil.nombre(montant));
             if (!selection) {
                 setForeground(montant != null && montant.signum() < 0 ? COULEUR_NEGATIF : table.getForeground());
+            }
+            return this;
+        }
+    }
+
+    /** Statut d'un compte en couleur : vert (actif), orange (bloqué), gris (fermé), comme sur le web. */
+    private static class RenduStatut extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object valeur, boolean selection,
+                                                       boolean focus, int ligne, int colonne) {
+            super.getTableCellRendererComponent(table, valeur, selection, focus, ligne, colonne);
+            setText(valeur == null ? "" : "\u25CF " + valeur);
+            if (valeur instanceof com.banque.modele.StatutCompte statut) {
+                setForeground(switch (statut) {
+                    case ACTIF -> new Color(0x059669);
+                    case BLOQUE -> new Color(0xD97706);
+                    case FERME -> new Color(0x6B7280);
+                });
             }
             return this;
         }
@@ -202,11 +225,20 @@ public final class OutilsVue {
         return bouton;
     }
 
+    /** Bouton d'action principale (fond indigo). */
+    public static JButton boutonPrincipal(String texte, ActionListener action) {
+        JButton bouton = bouton(texte, action);
+        bouton.setBackground(COULEUR_PRINCIPALE);
+        bouton.setForeground(Color.WHITE);
+        bouton.setFont(bouton.getFont().deriveFont(Font.BOLD));
+        return bouton;
+    }
+
     public static JLabel titre(String texte) {
         JLabel label = new JLabel(texte);
-        label.setFont(label.getFont().deriveFont(Font.BOLD, 16f));
-        label.setForeground(COULEUR_PRINCIPALE);
-        label.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
+        label.setFont(label.getFont().deriveFont(Font.BOLD, 18f));
+        label.setForeground(new Color(0x111827));
+        label.setBorder(BorderFactory.createEmptyBorder(10, 8, 10, 8));
         return label;
     }
 

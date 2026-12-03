@@ -204,6 +204,7 @@ final class PagesAdminAutres extends Pages {
     private void statistiques(Requete r) throws IOException {
         Statistiques s = statistiqueService.calculer();
         StringBuilder html = new StringBuilder("<div class=\"cartes\">")
+                .append(carte("Encours total", FormatUtil.montant(s.getEncoursTotal())).replace("carte chiffre", "carte chiffre accent"))
                 .append(carte("Clients", String.valueOf(s.getNombreClients())))
                 .append(carte("Agences", String.valueOf(s.getNombreAgences())))
                 .append(carte("Comptes", String.valueOf(s.getNombreComptes())))
@@ -211,7 +212,6 @@ final class PagesAdminAutres extends Pages {
                         + s.getComptesParStatut().get(StatutCompte.BLOQUE) + " / " + s.getComptesParStatut().get(StatutCompte.FERME)))
                 .append(carte("Encours comptes courants", FormatUtil.montant(s.getEncoursParType().get(TypeCompte.COURANT))))
                 .append(carte("Encours comptes épargne", FormatUtil.montant(s.getEncoursParType().get(TypeCompte.EPARGNE))))
-                .append(carte("Encours total", FormatUtil.montant(s.getEncoursTotal())))
                 .append("</div><h2>Opérations par type</h2>")
                 .append(Html.debutTableau("Type d'opération", "Nombre", "Montant total (TND)"));
         for (TypeOperation t : TypeOperation.values()) {

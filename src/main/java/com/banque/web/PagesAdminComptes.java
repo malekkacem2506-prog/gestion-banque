@@ -65,7 +65,7 @@ final class PagesAdminComptes extends Pages {
         for (Compte c : comptes) {
             total = total.add(c.getSolde());
             lignes.append("<tr>").append(Html.td(c.getNumero())).append(Html.td(c.getType()))
-                    .append(Html.td(c.getTitulaires())).append(Html.td(c.getCodeAgence()))
+                    .append(Html.tdLong(c.getTitulaires())).append(Html.td(c.getCodeAgence()))
                     .append(Html.tdMontant(c.getSolde())).append(Html.tdMontant(c.getDecouvertAutorise()))
                     .append(Html.td(c.getType() == TypeCompte.EPARGNE ? FormatUtil.pourcentage(c.getTauxInteret()) : "—"))
                     .append(statut(c)).append(Html.tdDate(c.getDateOuverture()))
@@ -234,7 +234,7 @@ final class PagesAdminComptes extends Pages {
         for (Operation op : operations) {
             html.append("<tr>").append(Html.tdDateHeure(op.getDateOperation())).append(Html.td(op.getType()))
                     .append(Html.tdMontant(op.getMontant())).append(Html.td(op.getNumeroCompteSource()))
-                    .append(Html.td(op.getNumeroCompteDestination())).append(Html.td(op.getLibelle())).append("</tr>");
+                    .append(Html.td(op.getNumeroCompteDestination())).append(Html.tdLong(op.getLibelle())).append("</tr>");
         }
         html.append(Html.finTableau(operations.size(), "Aucune opération sur ce compte."));
         r.envoyerHtml(200, Html.page(r, "Compte " + c.getNumero(), html.toString()));

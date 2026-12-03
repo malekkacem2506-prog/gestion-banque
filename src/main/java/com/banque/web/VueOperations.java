@@ -51,7 +51,7 @@ final class VueOperations {
         for (Operation op : operations) {
             html.append("<tr>").append(Html.tdDateHeure(op.getDateOperation())).append(Html.td(op.getType()))
                     .append(Html.tdMontant(op.getMontant())).append(Html.td(op.getNumeroCompteSource()))
-                    .append(Html.td(op.getNumeroCompteDestination())).append(Html.td(op.getLibelle())).append("</tr>");
+                    .append(Html.td(op.getNumeroCompteDestination())).append(Html.tdLong(op.getLibelle())).append("</tr>");
         }
         return html.append(Html.finTableau(operations.size(), "Aucune opération ne correspond aux critères.")).toString();
     }

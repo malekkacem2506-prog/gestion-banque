@@ -33,13 +33,30 @@ final class PagesConnexion extends Pages {
             return;
         }
         // Le login ressaisi est échappé par Html.champ : même « <script> » s'affiche comme du texte.
-        String contenu = "<form method=\"post\" action=\"/connexion\" class=\"carte connexion\">"
-                + "<p class=\"sous-titre\">Espace sécurisé</p>"
+        String page = Html.entete("Connexion")
+                + "<div class=\"connexion-page\"><section class=\"connexion-visuel\">"
+                + "<div class=\"logo\"><span class=\"logo-carre\">" + Html.icone("banque") + "</span>"
+                + "<div>Banque<small>Gestion bancaire</small></div></div>"
+                + "<div><h2>Vos comptes, simplement et en toute sécurité.</h2>"
+                + "<p>Consultez vos soldes, effectuez vos virements et suivez vos opérations en temps réel.</p>"
+                + "<div class=\"atouts\">"
+                + "<div>" + Html.icone("bouclier") + "Mots de passe protégés par BCrypt</div>"
+                + "<div>" + Html.icone("eclair") + "Virements instantanés entre comptes</div>"
+                + "<div>" + Html.icone("statistiques") + "Historique filtrable et triable</div>"
+                + "</div></div>"
+                + "<div class=\"pied\">Mini-projet de Génie Logiciel — ISITCOM Sousse</div></section>"
+                + "<section class=\"connexion-form\"><form method=\"post\" action=\"/connexion\">"
+                + "<h1>Connexion</h1><p class=\"sous-titre\">Accédez à votre espace sécurisé.</p>"
                 + (erreur == null ? "" : "<div class=\"message erreur\">" + Html.e(erreur) + "</div>")
-                + Html.champ("Login", "login", login, "text", "required autofocus autocomplete=\"username\"")
-                + Html.champ("Mot de passe", "motDePasse", "", "password", "required autocomplete=\"current-password\"")
-                + "<button>Se connecter</button></form>";
-        r.envoyerHtml(200, Html.page(r, "Gestion d'une Banque", contenu));
+                + Html.champ("Identifiant", "login", login, "text",
+                "required autofocus autocomplete=\"username\" placeholder=\"ex. amine\"")
+                + Html.champ("Mot de passe", "motDePasse", "", "password",
+                "required autocomplete=\"current-password\" placeholder=\"••••••••\"")
+                + "<button>Se connecter</button>"
+                + "<div class=\"demo\">Démonstration : <code>admin</code> / <code>Admin@123</code> — "
+                + "<code>amine</code> / <code>Client@123</code></div>"
+                + "</form></section></div></body></html>";
+        r.envoyerHtml(200, page);
     }
 
     private void connecter(Requete r) throws IOException {

@@ -95,9 +95,14 @@ quelle machine.
 installer un SDK séparé et configurer les modules sur chaque machine (celles du groupe et celle de
 la soutenance), ce qui crée un risque de panne le jour J pour aucun bénéfice fonctionnel ici.
 Swing fournit tout ce dont le projet a besoin (`JTable` avec tri par colonne, `JTabbedPane`,
-`JOptionPane` pour les confirmations) et fonctionne partout où Java est installé. Le thème
-**Nimbus**, inclus dans le JDK, donne une apparence moderne et identique sous Windows, Linux et
-macOS.
+`JOptionPane` pour les confirmations) et fonctionne partout où Java est installé.
+
+**Apparence moderne : FlatLaf.** Le thème par défaut de Swing paraît daté. Le projet utilise
+**FlatLaf** (dépendance Maven `com.formdev:flatlaf`), un *look and feel* pour Swing : ce n'est pas
+un autre framework, le code reste du Swing standard (`JFrame`, `JTable`…), seule l'apparence change
+(coins arrondis, couleur d'accent, tableaux aérés, navigation latérale). Les couleurs sont les
+mêmes que celles de la version web (indigo `#4f46e5`). Si FlatLaf était absent, l'application se
+rabattrait sur le thème Nimbus, inclus dans le JDK.
 
 ### JUnit 5
 66 tests automatisés : une classe par règle de gestion, plus des tests de sécurité, de CRUD et de

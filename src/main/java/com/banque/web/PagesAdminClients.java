@@ -28,7 +28,7 @@ final class PagesAdminClients extends Pages {
                         "Né(e) le", "Client depuis", "Actions"));
         for (Client c : clients) {
             html.append("<tr>").append(Html.td(c.getCin())).append(Html.td(c.getNom())).append(Html.td(c.getPrenom()))
-                    .append(Html.td(c.getEmail())).append(Html.td(c.getTelephone())).append(Html.td(c.getAdresse()))
+                    .append(Html.td(c.getEmail())).append(Html.td(c.getTelephone())).append(Html.tdLong(c.getAdresse()))
                     .append(Html.tdDate(c.getDateNaissance()))
                     .append(Html.tdDate(c.getDateCreation() == null ? null : c.getDateCreation().toLocalDate()))
                     .append("<td class=\"actions\"><a class=\"bouton petit secondaire\" href=\"/admin/clients/formulaire?id=")

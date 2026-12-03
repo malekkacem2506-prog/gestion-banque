@@ -44,46 +44,83 @@ final class Html {
     //  Gabarit commun à toutes les pages
     // =====================================================================
 
-    static String page(Requete r, String titre, String contenu) {
-        Utilisateur u = r.utilisateur();
-        StringBuilder html = new StringBuilder("""
+    /** Icônes (tracés SVG au style « trait », dessinés dans un carré de 24 × 24). */
+    private static final Map<String, String> ICONES = Map.ofEntries(
+            Map.entry("clients", "<path d=\"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75\"/>"),
+            Map.entry("comptes", "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M2 10h20\"/>"),
+            Map.entry("operations", "<path d=\"M17 1l4 4-4 4\"/><path d=\"M3 11V9a4 4 0 0 1 4-4h14\"/><path d=\"M7 23l-4-4 4-4\"/><path d=\"M21 13v2a4 4 0 0 1-4 4H3\"/>"),
+            Map.entry("agences", "<path d=\"M3 21h18M5 21V9l7-5 7 5v12\"/><path d=\"M9 21v-6h6v6\"/>"),
+            Map.entry("utilisateurs", "<rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>"),
+            Map.entry("statistiques", "<path d=\"M18 20V10M12 20V4M6 20v-6\"/>"),
+            Map.entry("virement", "<path d=\"M22 2L11 13\"/><path d=\"M22 2l-7 20-4-9-9-4 20-7z\"/>"),
+            Map.entry("historique", "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>"),
+            Map.entry("profil", "<path d=\"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>"),
+            Map.entry("cle", "<circle cx=\"7.5\" cy=\"15.5\" r=\"5.5\"/><path d=\"M21 2l-9.6 9.6M15.5 7.5l3 3L22 7l-3-3\"/>"),
+            Map.entry("sortie", "<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><path d=\"M16 17l5-5-5-5M21 12H9\"/>"),
+            Map.entry("bouclier", "<path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"/>"),
+            Map.entry("eclair", "<path d=\"M13 2L3 14h9l-1 8 10-12h-9l1-8z\"/>"),
+            Map.entry("banque", "<path d=\"M3 10l9-6 9 6M5 10v9M19 10v9M9 10v9M15 10v9M3 21h18\"/>"));
+
+    static String icone(String nom) {
+        return "<svg class=\"icone\" viewBox=\"0 0 24 24\" aria-hidden=\"true\">" + ICONES.getOrDefault(nom, "") + "</svg>";
+    }
+
+    /** Début commun de tous les documents HTML. */
+    static String entete(String titre) {
+        return """
                 <!DOCTYPE html>
                 <html lang="fr">
                 <head>
                 <meta charset="utf-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1">
-                <title>""").append(e(titre)).append("""
-                 — Gestion d'une Banque</title>
+                <title>""" + e(titre) + """
+                 — Banque</title>
                 <link rel="stylesheet" href="/static/style.css">
                 <script src="/static/tri.js" defer></script>
                 </head>
                 <body>
-                """);
-        if (u != null) {
-            html.append("<header class=\"bandeau\"><div class=\"marque\">Banque — ")
-                    .append(u.estAdmin() ? "Espace administrateur" : "Espace client").append("</div><nav>");
-            String[][] liens = u.estAdmin()
-                    ? new String[][]{{"/admin/clients", "Clients"}, {"/admin/comptes", "Comptes"},
-                    {"/admin/operations", "Opérations"}, {"/admin/agences", "Agences"},
-                    {"/admin/utilisateurs", "Utilisateurs"}, {"/admin/statistiques", "Statistiques"}}
-                    : new String[][]{{"/client/comptes", "Mes comptes"}, {"/client/virement", "Virement"},
-                    {"/client/historique", "Historique"}, {"/client/coordonnees", "Mes coordonnées"}};
-            for (String[] lien : liens) {
-                boolean actif = r.chemin().startsWith(lien[0]);
-                html.append("<a href=\"").append(lien[0]).append("\"").append(actif ? " class=\"actif\"" : "")
-                        .append(">").append(lien[1]).append("</a>");
-            }
-            html.append("</nav><div class=\"session\">Connecté : <b>").append(e(u.getLogin())).append("</b>")
-                    .append(" · <a href=\"/mot-de-passe\">Mot de passe</a>")
-                    .append("<form method=\"post\" action=\"/deconnexion\" class=\"en-ligne\">")
-                    .append("<button class=\"secondaire\">Déconnexion</button></form></div></header>");
-        }
-        html.append("<main><h1>").append(e(titre)).append("</h1>");
+                """;
+    }
+
+    /** Page complète : barre latérale (selon le rôle), en-tête avec le titre, puis le contenu. */
+    static String page(Requete r, String titre, String contenu) {
+        Utilisateur u = r.utilisateur();
+        StringBuilder html = new StringBuilder(entete(titre));
         String[] message = r.prendreMessage();
-        if (message != null) {
-            html.append("<div class=\"message ").append(e(message[0])).append("\">").append(e(message[1])).append("</div>");
+        String bandeauMessage = message == null ? ""
+                : "<div class=\"message " + e(message[0]) + "\">" + e(message[1]) + "</div>";
+        if (u == null) {
+            // Pages d'erreur affichées sans être connecté
+            return html.append("<main class=\"simple\"><h1>").append(e(titre)).append("</h1>").append(bandeauMessage)
+                    .append(contenu).append("</main></body></html>").toString();
         }
-        html.append(contenu).append("</main></body></html>");
+
+        String[][] liens = u.estAdmin()
+                ? new String[][]{{"/admin/clients", "Clients", "clients"}, {"/admin/comptes", "Comptes", "comptes"},
+                {"/admin/operations", "Opérations", "operations"}, {"/admin/agences", "Agences", "agences"},
+                {"/admin/utilisateurs", "Utilisateurs", "utilisateurs"},
+                {"/admin/statistiques", "Statistiques", "statistiques"}}
+                : new String[][]{{"/client/comptes", "Mes comptes", "comptes"}, {"/client/virement", "Virement", "virement"},
+                {"/client/historique", "Historique", "historique"}, {"/client/coordonnees", "Mes coordonnées", "profil"}};
+
+        html.append("<div class=\"app\"><aside class=\"barre-laterale\">")
+                .append("<div class=\"logo\"><span class=\"logo-carre\">").append(icone("banque")).append("</span>")
+                .append("<div>Banque<small>").append(u.estAdmin() ? "Espace administrateur" : "Espace client")
+                .append("</small></div></div><nav class=\"navigation\"><div class=\"rubrique\">Menu</div>");
+        for (String[] lien : liens) {
+            boolean actif = r.chemin().startsWith(lien[0]);
+            html.append("<a href=\"").append(lien[0]).append("\"").append(actif ? " class=\"actif\"" : "").append(">")
+                    .append(icone(lien[2])).append(lien[1]).append("</a>");
+        }
+        html.append("</nav><div class=\"profil\"><span class=\"avatar\">").append(e(u.getLogin().substring(0, 1)))
+                .append("</span><div class=\"profil-texte\"><b>").append(e(u.getLogin())).append("</b><span>")
+                .append(e(u.getRole())).append("</span></div>")
+                .append("<a href=\"/mot-de-passe\" title=\"Changer mon mot de passe\">").append(icone("cle")).append("</a>")
+                .append("<form method=\"post\" action=\"/deconnexion\" class=\"en-ligne\">")
+                .append("<button title=\"Déconnexion\">").append(icone("sortie")).append("</button></form></div></aside>")
+                .append("<div class=\"contenu\"><header class=\"entete\"><h1>").append(e(titre)).append("</h1>")
+                .append("<span class=\"date\">").append(e(FormatUtil.date(LocalDate.now()))).append("</span></header><main>")
+                .append(bandeauMessage).append(contenu).append("</main></div></div></body></html>");
         return html.toString();
     }
 
@@ -105,6 +142,11 @@ final class Html {
 
     static String td(Object texte) {
         return "<td>" + e(texte) + "</td>";
+    }
+
+    /** Cellule de texte long (adresse, titulaires, libellé) : peut passer à la ligne. */
+    static String tdLong(Object texte) {
+        return "<td class=\"long\">" + e(texte) + "</td>";
     }
 
     /** Montant aligné à droite, rouge s'il est négatif ; data-valeur sert au tri numérique. */

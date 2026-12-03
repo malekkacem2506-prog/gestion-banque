@@ -16,6 +16,16 @@ import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.GradientPaint;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.awt.RenderingHints;
 import java.awt.Font;
 
 /**
@@ -34,33 +44,75 @@ public class FenetreConnexion extends JFrame {
         super("Gestion d'une Banque — Connexion");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
-        JLabel titre = new JLabel("Banque — Espace sécurisé", SwingConstants.CENTER);
-        titre.setFont(titre.getFont().deriveFont(Font.BOLD, 20f));
-        titre.setForeground(OutilsVue.COULEUR_PRINCIPALE);
-        titre.setBorder(BorderFactory.createEmptyBorder(18, 10, 8, 10));
+        // ----- Partie gauche : panneau décoratif en dégradé (comme la page web de connexion)
+        JPanel visuel = new JPanel(new GridBagLayout()) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setPaint(new GradientPaint(0, 0, new Color(0x312E81), getWidth(), getHeight(), new Color(0x7C3AED)));
+                g2.fillRect(0, 0, getWidth(), getHeight());
+                g2.setColor(new Color(255, 255, 255, 20));
+                g2.fillOval(getWidth() - 160, -80, 260, 260);
+                g2.fillOval(-90, getHeight() - 140, 220, 220);
+                g2.dispose();
+            }
+        };
+        visuel.setPreferredSize(new Dimension(360, 440));
+        JLabel accroche = new JLabel("<html><div style='width:240px'>"
+                + "<div style='font-size:22px;color:#a5b4fc'>\u25C6 Banque</div><br>"
+                + "<div style='font-size:20px;font-weight:bold'>Vos comptes, simplement et en toute sécurité.</div><br>"
+                + "<div style='color:#e0e7ff'>\u2713 Mots de passe protégés par BCrypt<br>"
+                + "\u2713 Virements instantanés<br>\u2713 Historique filtrable et triable</div></div></html>");
+        accroche.setForeground(Color.WHITE);
+        visuel.add(accroche);
 
-        JPanel formulaire = OutilsVue.formulaire(new String[]{"Login :", "Mot de passe :"},
-                new JComponent[]{champLogin, champMotDePasse});
-        formulaire.setBorder(BorderFactory.createEmptyBorder(6, 24, 6, 24));
+        // ----- Partie droite : le formulaire
+        JLabel titre = new JLabel("Connexion");
+        titre.setFont(titre.getFont().deriveFont(Font.BOLD, 24f));
+        JLabel sousTitre = new JLabel("Accédez à votre espace sécurisé.");
+        sousTitre.setForeground(new Color(0x6B7280));
+        champLogin.putClientProperty("JTextField.placeholderText", "ex. amine");
+        champMotDePasse.putClientProperty("JTextField.placeholderText", "Mot de passe");
+        champMotDePasse.putClientProperty("JPasswordField.showRevealButton", true);
+        message.setForeground(OutilsVue.COULEUR_NEGATIF);
+        message.setHorizontalAlignment(SwingConstants.LEFT);
 
-        JButton boutonConnexion = OutilsVue.bouton("Se connecter", e -> seConnecter());
+        JButton boutonConnexion = OutilsVue.boutonPrincipal("Se connecter", e -> seConnecter());
         getRootPane().setDefaultButton(boutonConnexion);     // la touche Entrée valide le formulaire
 
-        message.setForeground(OutilsVue.COULEUR_NEGATIF);
-        JPanel bas = new JPanel(new BorderLayout());
-        bas.add(message, BorderLayout.NORTH);
-        JPanel zoneBouton = new JPanel();
-        zoneBouton.add(boutonConnexion);
-        bas.add(zoneBouton, BorderLayout.CENTER);
-        bas.setBorder(BorderFactory.createEmptyBorder(0, 10, 14, 10));
+        JPanel formulaire = new JPanel(new GridBagLayout());
+        formulaire.setBackground(Color.WHITE);
+        formulaire.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridx = 0;
+        c.fill = GridBagConstraints.HORIZONTAL;
+        c.weightx = 1;
+        c.anchor = GridBagConstraints.LINE_START;
+        Component[] lignes = {titre, sousTitre, etiquette("Identifiant"), champLogin,
+                etiquette("Mot de passe"), champMotDePasse, message, boutonConnexion};
+        int[] espacesAvant = {0, 4, 22, 6, 14, 6, 8, 6};
+        for (int i = 0; i < lignes.length; i++) {
+            c.gridy = i;
+            c.insets = new Insets(espacesAvant[i], 0, 0, 0);
+            formulaire.add(lignes[i], c);
+        }
+        champLogin.setPreferredSize(new Dimension(280, 38));
+        champMotDePasse.setPreferredSize(new Dimension(280, 38));
+        boutonConnexion.setPreferredSize(new Dimension(280, 40));
 
         setLayout(new BorderLayout());
-        add(titre, BorderLayout.NORTH);
+        add(visuel, BorderLayout.WEST);
         add(formulaire, BorderLayout.CENTER);
-        add(bas, BorderLayout.SOUTH);
         pack();
         setResizable(false);
         setLocationRelativeTo(null);
+    }
+
+    private static JLabel etiquette(String texte) {
+        JLabel label = new JLabel(texte);
+        label.setFont(label.getFont().deriveFont(Font.BOLD));
+        return label;
     }
 
     private void seConnecter() {

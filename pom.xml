@@ -35,6 +35,13 @@
             <version>0.4</version>
         </dependency>
 
+        <!-- Thème moderne pour Swing (FlatLaf) : reste du Swing pur, seule l'apparence change -->
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf</artifactId>
+            <version>3.5.4</version>
+        </dependency>
+
         <!-- Tests unitaires (uniquement pour "mvn test") -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>

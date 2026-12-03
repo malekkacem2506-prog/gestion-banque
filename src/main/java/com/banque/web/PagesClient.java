@@ -36,25 +36,42 @@ final class PagesClient extends Pages {
         Client fiche = clientService.maFiche(u);
         List<Compte> comptes = compteService.mesComptes(u);
 
-        StringBuilder html = new StringBuilder("<p>Bonjour <b>").append(Html.e(fiche.getNomComplet())).append("</b>.</p>")
-                .append(Html.debutTableau("Numéro", "Type", "Titulaire(s)", "Agence", "Solde (TND)",
-                        "Découvert autorisé", "Taux annuel", "Statut", ""));
         BigDecimal total = BigDecimal.ZERO;
+        long actifs = 0;
+        StringBuilder cartes = new StringBuilder("<div class=\"comptes-cartes\">");
         for (Compte c : comptes) {
-            html.append("<tr>").append(Html.td(c.getNumero())).append(Html.td(c.getType()))
-                    .append(Html.td(c.getTitulaires())).append(Html.td(c.getCodeAgence()))
-                    .append(Html.tdMontant(c.getSolde())).append(Html.tdMontant(c.getDecouvertAutorise()))
-                    .append(Html.td(c.getType() == TypeCompte.EPARGNE ? FormatUtil.pourcentage(c.getTauxInteret()) : "—"))
-                    .append("<td><span class=\"statut ").append(c.getStatut().name()).append("\">")
-                    .append(Html.e(c.getStatut())).append("</span></td>")
-                    .append("<td><a href=\"/client/historique?compte=").append(c.getId()).append("\">Historique</a></td></tr>");
             total = total.add(c.getSolde());
+            if (c.getStatut() == com.banque.modele.StatutCompte.ACTIF) {
+                actifs++;
+            }
+            // Couleur de la carte selon le type (et grisée si le compte est bloqué ou fermé)
+            String classe = c.getStatut() == com.banque.modele.StatutCompte.ACTIF ? c.getType().name() : c.getStatut().name();
+            cartes.append("<a class=\"carte-bancaire ").append(classe).append("\" href=\"/client/historique?compte=")
+                    .append(c.getId()).append("\"><div class=\"haut\"><span>Compte ").append(Html.e(c.getType()).toLowerCase())
+                    .append("</span><span>").append(Html.e(c.getStatut())).append("</span></div>")
+                    .append("<div class=\"solde\">").append(Html.e(FormatUtil.montant(c.getSolde()))).append("</div>")
+                    .append("<div class=\"numero\">").append(Html.e(c.getNumero())).append("</div>")
+                    .append("<div class=\"bas\"><span>").append(Html.e(c.getTitulaires())).append("</span><span>")
+                    .append(c.getType() == TypeCompte.EPARGNE ? "Taux " + Html.e(FormatUtil.pourcentage(c.getTauxInteret()))
+                            : "Découvert " + Html.e(FormatUtil.montant(c.getDecouvertAutorise())))
+                    .append("</span></div></a>");
         }
-        html.append(Html.finTableau(comptes.size(), "Vous n'avez aucun compte."))
-                .append("<p class=\"resume\">Solde total : <b>").append(Html.e(FormatUtil.montant(total))).append("</b>")
-                .append(" — plafond journalier des retraits et virements : ")
-                .append(Html.e(FormatUtil.montant(OperationService.PLAFOND_JOURNALIER))).append(" par compte.</p>")
-                .append("<p><a class=\"bouton\" href=\"/client/virement\">Effectuer un virement</a></p>");
+        cartes.append("</div>");
+
+        StringBuilder html = new StringBuilder("<p class=\"resume\">Bonjour <b>").append(Html.e(fiche.getNomComplet()))
+                .append("</b>, voici la situation de vos comptes.</p>")
+                .append("<div class=\"cartes\">")
+                .append("<div class=\"carte chiffre accent\"><span>Solde total</span><b>")
+                .append(Html.e(FormatUtil.montant(total))).append("</b></div>")
+                .append("<div class=\"carte chiffre\"><span>Comptes</span><b>").append(comptes.size())
+                .append("</b></div><div class=\"carte chiffre\"><span>Comptes actifs</span><b>").append(actifs)
+                .append("</b></div><div class=\"carte chiffre\"><span>Plafond journalier (par compte)</span><b>")
+                .append(Html.e(FormatUtil.montant(OperationService.PLAFOND_JOURNALIER))).append("</b></div></div>")
+                .append("<h2>Mes comptes</h2>")
+                .append(comptes.isEmpty() ? "<p class=\"vide\">Vous n'avez aucun compte.</p>" : cartes.toString())
+                .append("<p><a class=\"bouton\" href=\"/client/virement\">").append(Html.icone("virement"))
+                .append("Effectuer un virement</a> <a class=\"bouton secondaire\" href=\"/client/historique\">")
+                .append(Html.icone("historique")).append("Voir l'historique</a></p>");
         r.envoyerHtml(200, Html.page(r, "Mes comptes", html.toString()));
     }
 
