@@ -145,3 +145,20 @@ d'audit des actions de l'administrateur.
 **17. Pourquoi ne pas utiliser Hibernate ou Spring ?**
 L'énoncé impose JDBC. C'est aussi pédagogique : chaque requête SQL est visible et explicable, et
 on voit concrètement les transactions et les requêtes préparées.
+
+**18. Pourquoi existe-t-il aussi une version web ? Avez-vous tout réécrit ?**
+Non. L'énoncé demande Swing, qui reste la version principale. Grâce à l'architecture en couches,
+la version web n'est qu'une **deuxième couche de présentation** (package `web`) qui appelle les
+mêmes services : les règles de gestion, les transactions et la sécurité SQL sont partagées, et
+aucune ligne des couches service, DAO ou modèle n'a changé.
+
+**19. Comment le site sait-il qui est connecté ?**
+Après la connexion, le serveur crée une session et envoie un identifiant aléatoire dans un cookie
+`HttpOnly` et `SameSite=Strict`. Le navigateur le renvoie à chaque page. L'utilisateur est toujours
+lu dans la session, jamais dans l'adresse : changer un numéro dans l'URL ne donne pas accès aux
+comptes d'un autre client.
+
+**20. Qu'est-ce qu'une faille XSS et comment l'évitez-vous ?**
+C'est l'injection de code JavaScript dans une page, par exemple un nom de client
+`<script>…</script>`. Toutes les données affichées passent par `Html.e()`, qui transforme `<` en
+`&lt;` : le navigateur affiche le texte au lieu de l'exécuter.

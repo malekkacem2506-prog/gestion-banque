@@ -1,0 +1,36 @@
+# Lance la base MySQL ET la version web en une seule commande :
+#     DB_PASSWORD=un_mot_de_passe docker compose up --build
+# puis ouvrir http://localhost:8080 (admin / Admin@123, amine / Client@123).
+# Le mot de passe n'est jamais écrit dans ce fichier : il vient de la variable DB_PASSWORD.
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Definissez la variable DB_PASSWORD}
+      MYSQL_USER: banque_user
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      # Scripts exécutés au premier démarrage, dans l'ordre alphabétique : schéma puis données
+      - ./sql/creation_base.sql:/docker-entrypoint-initdb.d/1_creation_base.sql:ro
+      - ./sql/donnees_test.sql:/docker-entrypoint-initdb.d/2_donnees_test.sql:ro
+      - ./sql/droits_docker.sql:/docker-entrypoint-initdb.d/3_droits.sql:ro
+      - donnees_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 20
+
+  web:
+    build: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/banque_db?useSSL=false&allowPublicKeyRetrieval=true
+      DB_USER: banque_user
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "8080:8080"
+
+volumes:
+  donnees_mysql:

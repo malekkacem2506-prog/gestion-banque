@@ -131,7 +131,40 @@ Cela fonctionne parce que **tous les DAO partagent la même connexion** (singlet
 transaction est propre à une connexion : si chaque DAO ouvrait la sienne, le `rollback` ne
 pourrait pas annuler les requêtes des autres.
 
-## 6. Arborescence du projet
+## 6. Deux interfaces pour un même cœur : Swing et web
+
+La version web a été ajoutée **sans modifier une seule ligne** des couches service, DAO et modèle :
+seul un nouveau package de présentation, `com.banque.web`, a été écrit. C'est la meilleure preuve
+que le découpage en couches fonctionne.
+
+```
+        vue (Swing)          web (navigateur)
+              \                 /
+               └──> service <──┘      règles de gestion, transactions
+                       │
+                      dao             SQL (PreparedStatement)
+                       │
+                     MySQL
+```
+
+| Classe (`com.banque.web`) | Rôle |
+|---|---|
+| `ServeurWeb` | Démarre le serveur HTTP inclus dans le JDK (`com.sun.net.httpserver`), sans framework. |
+| `Routeur` | Associe chaque adresse à une action et contrôle les droits (admin / client) en un seul endroit. |
+| `Requete` | Lit les paramètres et le cookie de session, répond par une page ou une redirection. |
+| `Sessions` | Mémorise qui est connecté (identifiant aléatoire, expiration après 30 min). |
+| `Html` | Gabarit commun des pages, tableaux et formulaires ; échappe toutes les données (anti-XSS). |
+| `PagesConnexion`, `PagesClient`, `PagesAdmin…`, `VueOperations` | Les pages, qui appellent uniquement la couche service. |
+
+Les requêtes sont traitées **une par une**, car toute l'application partage une seule connexion
+JDBC (singleton) : deux transactions en parallèle sur la même connexion se mélangeraient. Pour un
+vrai site à fort trafic, on utiliserait un *pool* de connexions (une connexion par requête).
+
+La configuration de la base vient de `db.properties` ou, sur un serveur, des variables
+d'environnement `DB_URL`, `DB_USER`, `DB_PASSWORD`. Le `Dockerfile` et le `docker-compose.yml`
+permettent de lancer la base et le site en une commande.
+
+## 7. Arborescence du projet
 
 ```
 ├── pom.xml                       configuration Maven
@@ -139,10 +172,13 @@ pourrait pas annuler les requêtes des autres.
 ├── sql/
 │   ├── creation_base.sql         schéma (6 tables, contraintes)
 │   ├── donnees_test.sql          jeu de données de démonstration
-│   └── verification_securite.sql requêtes pour la démonstration sécurité
+│   ├── verification_securite.sql requêtes pour la démonstration sécurité
+│   └── droits_docker.sql         droits de banque_user (utilisé par docker-compose)
 ├── src/main/java/com/banque/
-│   ├── Application.java          point d'entrée
-│   ├── modele/  dao/  service/  vue/  util/
+│   ├── Application.java          point d'entrée (Swing, ou web avec --web)
+│   ├── modele/  dao/  service/  vue/  web/  util/
+├── src/main/resources/web/       style.css et tri.js de la version web
+├── Dockerfile, docker-compose.yml  déploiement de la version web
 ├── src/test/java/com/banque/     tests JUnit 5
 └── docs/                         documentation (UML, MLD, architecture, sécurité, soutenance)
 ```

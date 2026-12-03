@@ -37,13 +37,21 @@ public final class ConnexionBD {
 
     /** Constructeur privé : personne ne peut faire "new ConnexionBD()" en dehors de cette classe. */
     private ConnexionBD() {
-        Properties config = chargerConfiguration();
-        this.url = config.getProperty("db.url");
-        this.utilisateur = config.getProperty("db.utilisateur");
-        this.motDePasse = config.getProperty("db.mot_de_passe");
+        // Sur un serveur (Docker, hébergeur), la configuration vient des variables d'environnement
+        // DB_URL, DB_USER et DB_PASSWORD ; sinon elle est lue dans le fichier db.properties.
+        if (System.getenv("DB_URL") != null) {
+            this.url = System.getenv("DB_URL");
+            this.utilisateur = System.getenv("DB_USER");
+            this.motDePasse = System.getenv("DB_PASSWORD");
+        } else {
+            Properties config = chargerConfiguration();
+            this.url = config.getProperty("db.url");
+            this.utilisateur = config.getProperty("db.utilisateur");
+            this.motDePasse = config.getProperty("db.mot_de_passe");
+        }
         if (url == null || utilisateur == null || motDePasse == null) {
-            throw new IllegalStateException(
-                    "Le fichier " + FICHIER_CONFIG + " doit contenir db.url, db.utilisateur et db.mot_de_passe.");
+            throw new IllegalStateException("Configuration incomplète : renseignez db.url, db.utilisateur et "
+                    + "db.mot_de_passe dans " + FICHIER_CONFIG + " (ou DB_URL, DB_USER, DB_PASSWORD).");
         }
     }
 

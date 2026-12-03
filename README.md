@@ -3,11 +3,16 @@
 Mini-projet de Génie Logiciel — ISITCOM Sousse, Licence 2 (2026-2027)
 **Équipe :** Ahmed El Barez · Malek Kacem · Ayoub Babay Rouis
 
-Application de bureau de gestion bancaire : clients, agences, comptes courants et épargne
+Application de gestion bancaire : clients, agences, comptes courants et épargne
 (dont comptes joints), dépôts, retraits, virements, intérêts. Elle a deux espaces,
 **administrateur** et **client**, et applique les règles de gestion automatiquement.
 
-**Technologies :** Java 17 · Swing · JDBC (mysql-connector-j) · MySQL 8 · Maven · JUnit 5 · BCrypt
+Elle existe en **deux versions** qui partagent exactement les mêmes couches service, DAO et modèle :
+- **application de bureau** (Swing), la version demandée par l'énoncé ;
+- **application web**, à ouvrir dans un navigateur et déployable avec Docker.
+
+**Technologies :** Java 17 · Swing · JDBC (mysql-connector-j) · MySQL 8 · Maven · JUnit 5 · BCrypt ·
+serveur HTTP intégré au JDK (`com.sun.net.httpserver`, sans framework) · Docker
 
 ---
 
@@ -83,6 +88,24 @@ mvn package                        # compile, teste et crée target/gestion-banq
 java -jar target/gestion-banque.jar
 ```
 
+### Version web (dans le navigateur)
+```bash
+java -jar target/gestion-banque.jar --web      # ou : mvn compile exec:java -Dexec.args=--web
+```
+Ouvrir ensuite **http://localhost:8080**. Le port se change avec la variable `PORT`
+(ex. `PORT=9000 java -jar target/gestion-banque.jar --web`).
+
+### Déploiement avec Docker (base MySQL + site web, sans rien installer d'autre)
+```bash
+DB_PASSWORD=choisissez_un_mot_de_passe docker compose up --build
+```
+Docker crée la base, charge le schéma et les données de démonstration, puis démarre le site sur
+**http://localhost:8080**. Le mot de passe n'est écrit dans aucun fichier du dépôt : il vient de la
+variable `DB_PASSWORD`. Pour tout arrêter et effacer la base : `docker compose down -v`.
+
+Sur un hébergeur (Render, Railway, un VPS…), le conteneur se configure avec les variables
+d'environnement `DB_URL`, `DB_USER`, `DB_PASSWORD` et `PORT` : elles remplacent `db.properties`.
+
 ### Comptes de démonstration
 | Login | Mot de passe | Rôle |
 |---|---|---|
@@ -154,6 +177,7 @@ Les diagrammes `.puml` s'affichent avec l'extension « PlantUML » de VS Code / 
 
 | Problème | Solution |
 |---|---|
+| Web : `Address already in use` | Le port 8080 est déjà pris : `PORT=9000 java -jar target/gestion-banque.jar --web`, puis http://localhost:9000 |
 | `Fichier db.properties introuvable` | Lancer depuis la racine du projet ; copier `db.properties.example`. |
 | `Access denied for user 'banque_user'` | Mot de passe incorrect dans `db.properties`, ou utilisateur non créé (§ 2.1). |
 | `Communications link failure` | MySQL n'est pas démarré : `sudo systemctl start mysql`. |

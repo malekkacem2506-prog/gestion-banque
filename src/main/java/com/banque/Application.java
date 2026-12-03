@@ -10,14 +10,22 @@ import java.sql.SQLException;
 
 /**
  * Point d'entrée de l'application « Gestion d'une Banque ».
- * Vérifie l'accès à la base puis ouvre la fenêtre de connexion.
+ * <ul>
+ *   <li>sans argument : version bureau (Swing) ;</li>
+ *   <li>avec {@code --web} : version web, à ouvrir dans un navigateur (http://localhost:8080).</li>
+ * </ul>
+ * Les deux versions partagent les mêmes couches service, DAO et modèle.
  */
 public final class Application {
 
     private Application() {
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws java.io.IOException {
+        if (args.length > 0 && args[0].equals("--web")) {
+            com.banque.web.ServeurWeb.demarrer();
+            return;
+        }
         // Toute l'interface Swing doit être manipulée depuis le thread graphique (EDT)
         SwingUtilities.invokeLater(Application::demarrer);
     }

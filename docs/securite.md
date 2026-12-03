@@ -126,7 +126,23 @@ des candidats un par un, compte par compte (le sel empêche de réutiliser les c
 | Utilisateur MySQL dédié | `banque_user` n'a des droits que sur `banque_db`, pas sur tout le serveur. |
 | Contraintes en base | Les CHECK et clés étrangères bloquent les données incohérentes, même en cas de bug Java. |
 
+## 4. Sécurité de la version web
+
+| Risque | Protection |
+|---|---|
+| Injection SQL | Identique à la version Swing : le web appelle les mêmes services et DAO (`PreparedStatement`). |
+| **XSS** (injection de JavaScript dans une page) | Toute donnée affichée passe par `Html.e()`, qui remplace `< > & " '` par leurs codes HTML. Rechercher `<script>alert(1)</script>` affiche ce texte au lieu de l'exécuter (testé). |
+| Vol de session | Identifiant de session aléatoire de 256 bits (`SecureRandom`), dans un cookie `HttpOnly` (illisible par JavaScript). Un **nouvel** identifiant est créé à chaque connexion. La session expire après 30 minutes d'inactivité. |
+| **CSRF** (un autre site déclenche une action à votre insu) | Cookie `SameSite=Strict` : le navigateur ne l'envoie pas lors d'une requête venant d'un autre site. Toute action qui modifie des données utilise POST, jamais un lien GET. |
+| Accès aux pages d'un autre rôle | Contrôle centralisé dans `Routeur` : `/admin/…` réservé aux administrateurs, `/client/…` aux clients (réponse 403 sinon, testé). |
+| Accès aux données d'un autre client | L'utilisateur vient toujours de la session, jamais de l'URL. Modifier `?compte=5` dans l'adresse donne « Vous n'avez pas accès à ce compte » (le service vérifie). |
+| Double soumission (double virement) | Après un formulaire réussi, redirection 303 vers une page GET (*Post/Redirect/Get*) : actualiser la page ne rejoue pas le virement. |
+| Clickjacking, cache | En-têtes `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Cache-Control: no-store`. |
+| Lecture de fichiers du serveur | Seuls deux fichiers statiques sont servis (liste blanche) : `style.css` et `tri.js`. |
+
 ### Limites connues (pistes d'amélioration)
+- La version web n'utilise pas HTTPS par elle-même : en production, il faut la placer derrière un
+  proxy HTTPS (l'hébergeur le fournit en général) et ajouter l'attribut `Secure` au cookie.
 - Pas de verrouillage du compte après plusieurs échecs de connexion.
 - Les mots de passe de démonstration (`Admin@123`, `Client@123`) doivent être changés en production.
 - La connexion à MySQL n'est pas chiffrée (`useSSL=false`) : acceptable en local, pas sur un réseau.
