@@ -269,7 +269,7 @@ Les diagrammes `.puml` s'affichent avec l'extension « PlantUML » de VS Code / 
 
 ## License
 
-Released under the [MIT License](LICENSE). You are free to use, modify and
+Released under the [MIT License](LICENSE.txt). You are free to use, modify and
 share this project, as long as the copyright notice is kept.
 
 ## Authors
