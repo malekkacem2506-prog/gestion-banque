@@ -32,9 +32,7 @@ sudo systemctl enable --now mysql
 ```
 
 ### Installation sous Windows
-1. JDK 17 : <https://adoptium.net> (cocher « Set JAVA_HOME »).
-2. Maven : <https://maven.apache.org/download.cgi>, décompresser, puis ajouter `bin` au `PATH`.
-3. MySQL : <https://dev.mysql.com/downloads/installer/> (« MySQL Server » + « MySQL Shell/Client »).
+Voir le guide pas à pas : [section 5, Utilisation sous Windows](#5-utilisation-sous-windows-pas-à-pas).
 
 ---
 
@@ -124,7 +122,90 @@ d'environnement `DB_URL`, `DB_USER`, `DB_PASSWORD` et `PORT` : elles remplacent 
 
 ---
 
-## 5. Tests automatisés
+## 5. Utilisation sous Windows (pas à pas)
+
+Toutes les commandes ci-dessous se tapent dans l'**Invite de commandes** (`cmd`), pas dans
+PowerShell : PowerShell n'accepte pas le symbole `<` utilisé à l'étape 4.
+
+### Étape 1 : installer les outils (une seule fois)
+1. **Java 17** : <https://adoptium.net>. Pendant l'installation, cocher **« Set JAVA_HOME »**.
+2. **Maven** : <https://maven.apache.org/download.cgi>, télécharger le « Binary zip archive »
+   et le décompresser dans `C:\maven`.
+3. **MySQL 8** : <https://dev.mysql.com/downloads/installer/>, installer **MySQL Server**.
+   Noter le mot de passe de l'utilisateur `root` choisi pendant l'installation.
+4. **Git** : <https://git-scm.com/download/win>.
+5. Ajouter Maven et MySQL au `Path` : menu Démarrer → taper « variables d'environnement » →
+   **Variables d'environnement** → **Path** → **Modifier** → **Nouveau**, puis ajouter :
+   - `C:\maven\bin`
+   - `C:\Program Files\MySQL\MySQL Server 8.0\bin`
+6. Fermer puis rouvrir l'Invite de commandes, et vérifier :
+   ```cmd
+   java -version
+   mvn -version
+   mysql --version
+   ```
+
+### Étape 2 : récupérer le projet
+```cmd
+git clone https://github.com/malekkacem2506-prog/gestion-banque.git
+cd gestion-banque
+```
+
+### Étape 3 : créer l'utilisateur MySQL (une seule fois)
+```cmd
+mysql -u root -p
+```
+```sql
+CREATE USER 'banque_user'@'localhost' IDENTIFIED BY 'choisir_un_mot_de_passe';
+GRANT ALL PRIVILEGES ON banque_db.* TO 'banque_user'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;
+```
+
+### Étape 4 : créer la base et les données de démonstration
+```cmd
+mysql -u banque_user -p < sql\creation_base.sql
+mysql -u banque_user -p < sql\donnees_test.sql
+```
+
+### Étape 5 : créer le fichier `db.properties`
+```cmd
+copy db.properties.example db.properties
+notepad db.properties
+```
+Remplacer `VOTRE_MOT_DE_PASSE` par le mot de passe choisi à l'étape 3, puis enregistrer.
+Ce fichier n'est jamais envoyé sur GitHub.
+
+### Étape 6 : construire le programme (une seule fois, puis après chaque modification du code)
+```cmd
+mvn package
+```
+Cette commande lance aussi les 66 tests : la base doit donc déjà exister (étapes 3 et 4).
+Elle crée le fichier `target\gestion-banque.jar`.
+
+### Étape 7 : lancer l'application
+Toujours depuis le dossier `gestion-banque` :
+
+| Version | Commande | Ensuite |
+|---|---|---|
+| Application de bureau | `java -jar target\gestion-banque.jar` | La fenêtre de connexion s'ouvre |
+| Application web | `java -jar target\gestion-banque.jar --web` | Ouvrir **http://localhost:8080** dans le navigateur. Laisser la fenêtre `cmd` ouverte ; **Ctrl + C** arrête le serveur |
+
+Se connecter avec `admin` / `Admin@123` (administrateur) ou `amine` / `Client@123` (client).
+
+### Problèmes fréquents sous Windows
+| Problème | Solution |
+|---|---|
+| `'mysql' n'est pas reconnu en tant que commande interne…` | Le dossier `bin` de MySQL n'est pas dans le `Path` (étape 1.5). Rouvrir `cmd` après l'avoir ajouté. |
+| `'mvn' n'est pas reconnu…` | Même chose avec `C:\maven\bin`. |
+| `Communications link failure` | MySQL est arrêté : `Win + R` → `services.msc` → **MySQL80** → **Démarrer**. |
+| `Fichier db.properties introuvable` | Lancer la commande depuis le dossier `gestion-banque`. |
+| Le port 8080 est déjà pris | `set PORT=9000` puis `java -jar target\gestion-banque.jar --web`, et ouvrir http://localhost:9000. |
+| Remettre les données de démonstration à zéro | Relancer les deux commandes de l'étape 4. |
+
+---
+
+## 6. Tests automatisés
 
 ```bash
 mvn test
@@ -136,7 +217,7 @@ données puis les suppriment. Sans MySQL, les tests qui en ont besoin sont **ign
 
 ---
 
-## 6. Fonctionnalités
+## 7. Fonctionnalités
 
 **Administrateur :** CRUD clients (recherche par nom, CIN, email), agences et utilisateurs ;
 ouverture de comptes (simples ou joints) ; gestion des titulaires ; dépôt, retrait et virement au
@@ -156,7 +237,7 @@ de passe.
 
 ---
 
-## 7. Documentation
+## 8. Documentation
 
 | Document | Contenu |
 |---|---|
@@ -173,7 +254,7 @@ Les diagrammes `.puml` s'affichent avec l'extension « PlantUML » de VS Code / 
 
 ---
 
-## 8. Dépannage
+## 9. Dépannage
 
 | Problème | Solution |
 |---|---|
