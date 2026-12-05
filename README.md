@@ -1,5 +1,7 @@
 # Gestion d'une Banque
 
+![Banque preview](banque-thumbnail.png)
+
 Mini-projet de Génie Logiciel — ISITCOM Sousse, Licence 2 (2026-2027)
 **Équipe :** Ahmed El Barez · Malek Kacem · Ayoub Babay Rouis
 
