@@ -14,6 +14,15 @@ Elle existe en **deux versions** qui partagent exactement les mêmes couches ser
 **Technologies :** Java 17 · Swing (thème FlatLaf) · JDBC (mysql-connector-j) · MySQL 8 · Maven · JUnit 5 · BCrypt ·
 serveur HTTP intégré au JDK (`com.sun.net.httpserver`, sans framework) · Docker
 
+## Essayer en ligne
+
+L'application web est déployée sur Railway : **<https://gestion-banque-production.up.railway.app>**
+
+<img src="livrables/QR_Code_Application.png" alt="QR code vers l'application en ligne" width="180">
+
+Scannez le QR code avec un téléphone, puis connectez-vous avec `amine` / `Client@123` (client)
+ou `admin` / `Admin@123` (administrateur). Les données sont celles de la démonstration.
+
 ---
 
 ## 1. Prérequis
