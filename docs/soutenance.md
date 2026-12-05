@@ -21,9 +21,9 @@
 | 8 | Tests et conclusion | 0,5–1 min | 66 tests JUnit (un par règle) ; limites et améliorations possibles | résultat de `mvn test` |
 
 **Répartition suggérée** (chacun doit tout de même maîtriser l'ensemble) :
-- Malek : parties 1–3 (analyse, base de données) ;
+- Ayoub : parties 1–3 (analyse, base de données) ;
 - Ahmed : parties 4–6 (conception, architecture, virement) ;
-- Ayoub : parties 7–8 et pilotage de la démonstration.
+- Malek : parties 7–8 et pilotage de la démonstration.
 
 ---
 
