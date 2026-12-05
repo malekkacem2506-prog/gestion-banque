@@ -21,10 +21,14 @@ final class PagesConnexion extends Pages {
         routeur.post("/mot-de-passe", Routeur.Acces.CONNECTE, this::changerMotDePasse);
     }
 
-    /** La page d'accueil dépend du rôle de la personne connectée. */
+    /** Visiteur : page d'accueil publique. Personne connectée : son espace, selon son rôle. */
     private void accueil(Requete r) throws IOException {
         Utilisateur u = r.utilisateur();
-        r.rediriger(u == null ? "/connexion" : u.estAdmin() ? "/admin/clients" : "/client/comptes");
+        if (u == null) {
+            r.envoyerHtml(200, PageAccueil.html());
+            return;
+        }
+        r.rediriger(u.estAdmin() ? "/admin/clients" : "/client/comptes");
     }
 
     private void afficherConnexion(Requete r, String login, String erreur) throws IOException {
@@ -55,6 +59,7 @@ final class PagesConnexion extends Pages {
                 + "<button>Se connecter</button>"
                 + "<div class=\"demo\">Démonstration : <code>admin</code> / <code>Admin@123</code> — "
                 + "<code>amine</code> / <code>Client@123</code></div>"
+                + "<a class=\"retour-accueil\" href=\"/\">← Retour à l'accueil</a>"
                 + "</form></section></div></body></html>";
         r.envoyerHtml(200, page);
     }
@@ -72,7 +77,7 @@ final class PagesConnexion extends Pages {
 
     private void deconnecter(Requete r) throws IOException {
         r.fermerSession();
-        r.rediriger("/connexion");
+        r.rediriger("/");
     }
 
     private void afficherMotDePasse(Requete r, String erreur) throws IOException {

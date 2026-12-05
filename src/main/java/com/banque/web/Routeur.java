@@ -31,7 +31,8 @@ final class Routeur {
     /** Seuls ces fichiers statiques peuvent être servis (pas de lecture de fichiers arbitraires). */
     private static final Map<String, String[]> FICHIERS_STATIQUES = Map.of(
             "/static/style.css", new String[]{"/web/style.css", "text/css; charset=utf-8"},
-            "/static/tri.js", new String[]{"/web/tri.js", "text/javascript; charset=utf-8"});
+            "/static/tri.js", new String[]{"/web/tri.js", "text/javascript; charset=utf-8"},
+            "/static/qr.png", new String[]{"/web/qr.png", "image/png"});
 
     private final Map<String, Route> routes = new HashMap<>();
     private final Sessions sessions = new Sessions();
