@@ -264,3 +264,21 @@ Les diagrammes `.puml` s'affichent avec l'extension « PlantUML » de VS Code / 
 | `Communications link failure` | MySQL n'est pas démarré : `sudo systemctl start mysql`. |
 | `Unknown database 'banque_db'` | Exécuter `sql/creation_base.sql`. |
 | `Public Key Retrieval is not allowed` | Vérifier `allowPublicKeyRetrieval=true` dans l'URL. |
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE). You are free to use, modify and
+share this project, as long as the copyright notice is kept.
+
+## Authors
+
+Developed as a team project at ISITCom Sousse by Malek Kacem Salem,
+Ahmed El Barez and Ayoub Babay Rouis. Built with the assistance of Claude Code.
+
+## Notes
+
+This is an educational project. All data in the database and in the live
+demo is demo data only. Third-party libraries (for example the MySQL
+connector, JUnit and bcrypt) remain under their own licenses.
